@@ -3,8 +3,8 @@
 
 <head>
   <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-57335320-3"></script>
-  <script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-57335320-3" data-cfasync="false"></script>
+  <script data-cfasync="false">
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
@@ -13,8 +13,8 @@
   </script>
 
   <!-- Global site tag (gtag.js) - Google Analytics -- szekelydata -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-57335320-4"></script>
-  <script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-57335320-4" data-cfasync="false"></script>
+  <script data-cfasync="false">
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
@@ -53,17 +53,17 @@
   <link rel="publisher" href="https://plus.google.com/106181965793093327960" />
 
 
-  <script src="https://cesium.com/downloads/cesiumjs/releases/1.63/Build/Cesium/Cesium.js"></script>
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.63/Build/Cesium/Cesium.js" data-cfasync="false"></script>
   <link href="https://cesium.com/downloads/cesiumjs/releases/1.63/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
-  <script src="https://d3js.org/d3-collection.v1.min.js"></script>
-  <script src="https://d3js.org/d3-selection.v1.min.js"></script>
-  <script src="https://d3js.org/d3-dispatch.v1.min.js"></script>
-  <script src="https://d3js.org/d3-dsv.v1.min.js"></script>
-  <script src="https://d3js.org/d3-request.v1.min.js"></script>
-  <script src="https://d3js.org/d3-color.v1.min.js"></script>
-  <script src="https://d3js.org/d3-interpolate.v1.min.js"></script>
-  <script src="https://d3js.org/d3-scale-chromatic.v1.min.js"></script>
-  <script src="https://d3js.org/d3-scale.v3.min.js"></script>
+  <script src="https://d3js.org/d3-collection.v1.min.js" data-cfasync="false"></script>
+  <script src="https://d3js.org/d3-selection.v1.min.js" data-cfasync="false"></script>
+  <script src="https://d3js.org/d3-dispatch.v1.min.js" data-cfasync="false"></script>
+  <script src="https://d3js.org/d3-dsv.v1.min.js" data-cfasync="false"></script>
+  <script src="https://d3js.org/d3-request.v1.min.js" data-cfasync="false"></script>
+  <script src="https://d3js.org/d3-color.v1.min.js" data-cfasync="false"></script>
+  <script src="https://d3js.org/d3-interpolate.v1.min.js" data-cfasync="false"></script>
+  <script src="https://d3js.org/d3-scale-chromatic.v1.min.js" data-cfasync="false"></script>
+  <script src="https://d3js.org/d3-scale.v3.min.js" data-cfasync="false"></script>
   <style>
     html,
     body,
@@ -88,7 +88,7 @@
 
 <body>
   <div id="cesiumContainer"></div>
-  <script>
+  <script data-cfasync="false">
     Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJiZWYxMTQwMC1iZjRiLTQ2ZmQtYTk0MS0zNGI3MjI1MzRlZTYiLCJpZCI6MTY5MjcsInNjb3BlcyI6WyJhc3IiLCJnYyJdLCJpYXQiOjE1NzEzMjU3ODd9.InYGD_zyuB-tFLaIahXGyU5SoYyd5tjI3EaInQ5zrOs';
     var c = (location.hash) ? location.hash.slice(1) : 'huro';
     console.log('Loading...', c)
@@ -142,7 +142,7 @@
 
             var shape = d['ID'] + d['year']
             var name = d['LOC']
-            if (Object.keys(namer).indexOf(d['LOC']) > 0) name = namer[d['LOC']]
+            if (Object.keys(namer).indexOf(d['LOC']) >= 0) name = namer[d['LOC']]
             var color = colors(d[measure])
             czml.push({
               "id": shape,
@@ -171,7 +171,7 @@
           }
         })
 
-        min_years.forEach(function (i, d) {
+        Object.keys(min_years).forEach(function (d) {
           var mradius = radius / 3
           var mheight = (2019 - min_years[d]['year'] - 0.1) * height;
           // var mheight = (2019 - 1931 - 0.1) * height;
@@ -200,7 +200,7 @@
 
         var viewer = new Cesium.Viewer('cesiumContainer', {
           imageryProvider: new Cesium.OpenStreetMapImageryProvider({
-            url: 'https://cartodb-basemaps-{s}.global.ssl.fastly.net/dark_all/'
+            url: 'https://{s}.basemaps.cartocdn.com/dark_all/'
           }),
           baseLayerPicker: false,
           shouldAnimate: true,
@@ -223,7 +223,12 @@
 
         var dataSourcePromise = Cesium.CzmlDataSource.load(czml);
         viewer.dataSources.add(dataSourcePromise);
-        viewer.zoomTo(dataSourcePromise);
+        viewer.zoomTo(dataSourcePromise).otherwise(function () {
+          viewer.camera.flyTo({
+            destination: Cesium.Cartesian3.fromDegrees(21.5, 46.5, 1200000.0),
+            orientation: { heading: 0.0, pitch: Cesium.Math.toRadians(-45.0), roll: 0.0 }
+          });
+        });
 
         var layers = viewer.scene.imageryLayers;
         layers.addImageryProvider(new Cesium.SingleTileImageryProvider({
